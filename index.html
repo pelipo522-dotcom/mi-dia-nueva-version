@@ -1,529 +1,617 @@
 
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f7f5f2">
-  <meta name="description" content="Mi Día, tu espacio personal y privado">
-
-  <link rel="manifest" href="./manifest.json">
-
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>Mi Día</title>
-
+  <link rel="manifest" href="./manifest.json">
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
+    :root {
+      --bg: #f7f5f2;
+      --card: #ffffff;
+      --ink: #292b32;
+      --muted: #85858d;
+      --accent: #7772a8;
+      --accent-light: #eeecf7;
+      --line: #eceaf0;
+      --danger: #c65e68;
+      --green: #5d9479;
+      --radius: 20px;
     }
 
-    [hidden] {
-      display: none !important;
-    }
+    * { box-sizing: border-box; }
 
     body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: #f7f5f2;
-      color: #34332f;
-      min-height: 100vh;
+      padding: env(safe-area-inset-top) 18px env(safe-area-inset-bottom);
+    }
+
+    button, input, select { font: inherit; }
+
+    .app {
+      max-width: 650px;
+      margin: auto;
+      padding-bottom: 35px;
     }
 
     header {
-      padding: 35px 24px 25px;
-    }
-
-    .today-date {
-      color: #929087;
-      font-size: 13px;
-      margin-bottom: 12px;
-      text-transform: capitalize;
+      padding: 28px 4px 20px;
     }
 
     .eyebrow {
-      color: #929087;
-      font-size: 11px;
+      color: var(--muted);
+      font-size: 12px;
       letter-spacing: 1.5px;
-      margin-bottom: 8px;
+      text-transform: uppercase;
     }
 
     h1 {
       font-size: 32px;
-      font-weight: 700;
+      margin: 7px 0;
       letter-spacing: -1px;
     }
 
-    main {
-      padding: 10px 20px 45px;
-      max-width: 650px;
-      margin: auto;
+    #todayDate {
+      color: var(--muted);
+      font-size: 14px;
+      text-transform: capitalize;
     }
 
     .welcome {
-      background: #e9e5dd;
-      padding: 26px;
-      border-radius: 23px;
-      margin-bottom: 28px;
-      position: relative;
-      overflow: hidden;
+      background: linear-gradient(135deg, #7772a8, #a59bc4);
+      color: white;
+      border-radius: 24px;
+      padding: 23px;
+      margin: 5px 0 23px;
     }
 
     .welcome h2 {
+      margin: 0 0 7px;
       font-size: 21px;
-      margin-bottom: 10px;
     }
 
     .welcome p {
-      color: #716e66;
+      margin: 0;
+      opacity: .9;
       font-size: 14px;
-      line-height: 1.7;
-      max-width: 85%;
     }
 
-    .section-title {
-      font-size: 18px;
-      margin: 28px 0 16px;
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 24px 2px 13px;
     }
+
+    .section-heading h2 {
+      font-size: 19px;
+      margin: 0;
+    }
+
+    .muted { color: var(--muted); font-size: 13px; }
 
     .menu {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 13px;
+      gap: 12px;
     }
 
-    .menu-item {
-      background: white;
-      border: 1px solid #eeece7;
-      border-radius: 19px;
-      padding: 21px 17px;
-      min-height: 125px;
+    .menu button {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 19px 15px;
       text-align: left;
-      color: #34332f;
+      color: var(--ink);
+      min-height: 105px;
       cursor: pointer;
-      transition: transform .2s;
     }
 
-    .menu-item:active {
-      transform: scale(.97);
-    }
+    .menu button:active, .primary:active { transform: scale(.98); }
 
-    .menu-item .emoji {
-      font-size: 26px;
+    .menu .emoji {
       display: block;
-      margin-bottom: 13px;
+      font-size: 25px;
+      margin-bottom: 10px;
     }
 
-    .menu-item strong {
-      font-size: 15px;
-      display: block;
-      margin-bottom: 6px;
-    }
+    .menu strong { display: block; font-size: 15px; }
+    .menu small { color: var(--muted); display: block; margin-top: 5px; }
 
-    .menu-item small {
-      color: #929087;
-      font-size: 12px;
-    }
+    .view { display: none; }
+    .view.active { display: block; }
 
-    .private-note {
-      margin-top: 32px;
-      text-align: center;
-      color: #969188;
-      font-size: 12px;
-    }
-
-    .action-button {
+    .back {
       border: 0;
-      border-radius: 13px;
-      padding: 13px 17px;
-      background: #777e69;
-      color: white;
-      font-size: 14px;
+      background: transparent;
+      color: var(--accent);
+      padding: 10px 0;
       font-weight: 600;
       cursor: pointer;
     }
 
-    .back-button {
-      background: white;
-      color: #55564d;
-      border: 1px solid #eeece7;
-      border-radius: 13px;
-      padding: 12px 16px;
-      margin-bottom: 20px;
-      cursor: pointer;
-      font-size: 14px;
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 15px;
     }
 
-    .task-box {
-      background: white;
-      border: 1px solid #eeece7;
-      border-radius: 20px;
-      padding: 20px;
+    .panel h2 { margin: 0 0 5px; font-size: 21px; }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin: 14px 0 7px;
     }
 
-    .task-box h3 {
-      font-size: 16px;
-      margin: 10px 0 15px;
-    }
-
-    .task-form {
-      display: flex;
-      flex-direction: column;
-      gap: 11px;
-      margin-bottom: 25px;
-    }
-
-    .task-form input {
+    input, select {
       width: 100%;
-      padding: 14px;
-      border: 1px solid #e6e3dc;
+      padding: 13px;
+      border: 1px solid var(--line);
       border-radius: 12px;
-      background: #fbfaf8;
-      font-size: 15px;
-      outline: none;
+      background: #fff;
+      color: var(--ink);
+      outline-color: var(--accent);
     }
 
-    .task-row {
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .primary {
+      width: 100%;
+      border: 0;
+      background: var(--accent);
+      color: white;
+      border-radius: 13px;
+      padding: 14px;
+      margin-top: 17px;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    .filters {
       display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 13px 0;
-      border-bottom: 1px solid #f0eee9;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 3px 0 12px;
     }
 
-    .task-row span {
-      flex: 1;
-      font-size: 14px;
+    .filter {
+      flex-shrink: 0;
+      border: 1px solid var(--line);
+      background: white;
+      color: var(--muted);
+      padding: 9px 14px;
+      border-radius: 30px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .filter.active {
+      background: var(--accent-light);
+      color: var(--accent);
+      border-color: var(--accent-light);
+      font-weight: 650;
+    }
+
+    .task {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 15px;
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      margin-bottom: 10px;
+    }
+
+    .task input[type="checkbox"] {
+      width: 21px;
+      height: 21px;
+      margin: 2px 0 0;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .task-main { flex: 1; min-width: 0; }
+
+    .task-name {
+      font-size: 15px;
+      font-weight: 600;
       overflow-wrap: anywhere;
     }
 
-    .task-row.completed span {
+    .task.completed .task-name {
       text-decoration: line-through;
-      color: #99958c;
+      color: var(--muted);
     }
 
-    .task-row button {
+    .task-info {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .tag {
+      background: #f2f1f5;
+      color: #777580;
+      border-radius: 20px;
+      padding: 4px 8px;
+      font-size: 11px;
+    }
+
+    .tag.high { background: #fbe9e9; color: #b64e58; }
+    .tag.medium { background: #fff2df; color: #a8752e; }
+    .tag.low { background: #e8f3ec; color: #54856a; }
+
+    .delete {
       border: 0;
-      background: #f3efeb;
-      color: #777167;
-      padding: 8px 10px;
-      border-radius: 9px;
+      background: transparent;
+      color: var(--danger);
+      padding: 5px;
       cursor: pointer;
+      font-size: 19px;
     }
 
-    .empty-message {
-      color: #929087;
-      font-size: 13px;
-      padding: 12px 0;
+    .empty {
+      text-align: center;
+      padding: 28px 12px;
+      color: var(--muted);
+      font-size: 14px;
     }
 
-    @media (max-width: 350px) {
-      .menu {
-        grid-template-columns: 1fr;
-      }
+    .placeholder {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+    }
+
+    .placeholder span { font-size: 38px; display: block; margin-bottom: 12px; }
+
+    @media (max-width: 370px) {
+      .form-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
-
 <body>
+  <div class="app">
+    <header>
+      <div class="eyebrow">TU ESPACIO PERSONAL</div>
+      <h1>Mi Día <span>♡</span></h1>
+      <div id="todayDate"></div>
+    </header>
 
-  <header>
-    <p class="today-date" id="todayDate"></p>
-    <p class="eyebrow">MI ESPACIO PERSONAL</p>
-    <h1>Mi Día ✨</h1>
-  </header>
+    <main>
+      <section id="homeView" class="view active">
+        <div class="welcome">
+          <h2>¡Hola! ✨</h2>
+          <p>Organiza tus días a tu manera.</p>
+        </div>
 
-  <main>
+        <div class="section-heading">
+          <h2>Tu espacio</h2>
+          <span class="muted">Todo a tu ritmo</span>
+        </div>
 
-    <!-- PANTALLA PRINCIPAL -->
-    <section id="homeView">
-
-      <div class="welcome">
-        <h2>Bienvenido a tu espacio</h2>
-        <p>
-          Organiza tus días, guarda tus recuerdos,
-          gestiona tus tareas y disfruta de un espacio
-          creado para ti.
-        </p>
-      </div>
-
-      <h2 class="section-title">Tu espacio</h2>
-
-      <section class="menu">
-
-        <button class="menu-item" onclick="openSection('tareas')">
-          <span class="emoji">📋</span>
-          <strong>Mis tareas</strong>
-          <small>Organiza tus pendientes</small>
-        </button>
-
-        <button class="menu-item" onclick="openSection('calendario')">
-          <span class="emoji">📅</span>
-          <strong>Calendario</strong>
-          <small>Organiza tus fechas</small>
-        </button>
-
-        <button class="menu-item" onclick="openSection('notas')">
-          <span class="emoji">📝</span>
-          <strong>Mis notas</strong>
-          <small>Guarda tus ideas</small>
-        </button>
-
-        <button class="menu-item" onclick="openSection('recuerdos')">
-          <span class="emoji">📸</span>
-          <strong>Recuerdos</strong>
-          <small>Conserva tus momentos</small>
-        </button>
-
-        <button class="menu-item" onclick="openSection('clases')">
-          <span class="emoji">📚</span>
-          <strong>Clases particulares</strong>
-          <small>Gestiona tus clases</small>
-        </button>
-
-        <button class="menu-item" onclick="openSection('ajustes')">
-          <span class="emoji">⚙️</span>
-          <strong>Configuración</strong>
-          <small>Personaliza tu espacio</small>
-        </button>
-
+        <div class="menu">
+          <button onclick="openSection('tareas')">
+            <span class="emoji">☑️</span>
+            <strong>Mis tareas</strong>
+            <small>Organiza tus pendientes</small>
+          </button>
+          <button onclick="openSection('calendario')">
+            <span class="emoji">📅</span>
+            <strong>Calendario</strong>
+            <small>Fechas importantes</small>
+          </button>
+          <button onclick="openSection('notas')">
+            <span class="emoji">📝</span>
+            <strong>Mis notas</strong>
+            <small>Ideas y pensamientos</small>
+          </button>
+          <button onclick="openSection('recuerdos')">
+            <span class="emoji">📸</span>
+            <strong>Recuerdos</strong>
+            <small>Momentos especiales</small>
+          </button>
+          <button onclick="openSection('clases')">
+            <span class="emoji">📚</span>
+            <strong>Clases particulares</strong>
+            <small>Organiza tus clases</small>
+          </button>
+          <button onclick="openSection('ajustes')">
+            <span class="emoji">⚙️</span>
+            <strong>Ajustes</strong>
+            <small>Tu aplicación</small>
+          </button>
+        </div>
       </section>
 
-      <p class="private-note">
-        Tu espacio. Tus recuerdos. Tu privacidad. ❤️
-      </p>
+      <section id="sectionView" class="view">
+        <button class="back" onclick="goHome()">← Volver al inicio</button>
+        <div id="sectionContent"></div>
+      </section>
+    </main>
+  </div>
 
-    </section>
-
-    <!-- PANTALLA DE LOS MÓDULOS -->
-    <section id="sectionView" hidden>
-
-      <button class="back-button" onclick="goHome()">
-        ← Volver al inicio
-      </button>
-
-      <h2 class="section-title" id="sectionTitle"></h2>
-
-      <div id="sectionContent"></div>
-
-    </section>
-
-  </main>
-  
+  <script src="./app.js"></script>
   <script>
     "use strict";
 
-    // FECHA ACTUAL
-    const todayDate = document.getElementById("todayDate");
+    let currentFilter = "all";
 
-    todayDate.textContent = new Intl.DateTimeFormat("es-ES", {
-      weekday: "long",
-      day: "numeric",
-      month: "long",
-      year: "numeric"
-    }).format(new Date());
+    const today = new Date();
+    document.getElementById("todayDate").textContent =
+      today.toLocaleDateString("es-ES", {
+        weekday: "long", day: "numeric", month: "long", year: "numeric"
+      });
 
-    // NAVEGACIÓN
     function openSection(section) {
-      const names = {
-        tareas: "📋 Mis tareas",
-        calendario: "📅 Calendario",
-        notas: "📝 Mis notas",
-        recuerdos: "📸 Mis recuerdos",
-        clases: "📚 Clases particulares",
-        ajustes: "⚙️ Configuración"
+      document.getElementById("homeView").classList.remove("active");
+      document.getElementById("sectionView").classList.add("active");
+
+      const titles = {
+        tareas: "Mis tareas",
+        calendario: "Mi calendario",
+        notas: "Mis notas",
+        recuerdos: "Mis recuerdos",
+        clases: "Clases particulares",
+        ajustes: "Ajustes"
       };
-
-      document.getElementById("homeView").hidden = true;
-      document.getElementById("sectionView").hidden = false;
-
-      document.getElementById("sectionTitle").textContent =
-        names[section] || "Mi espacio";
-
-      showSection(section);
-    }
-
-    function goHome() {
-      document.getElementById("sectionView").hidden = true;
-      document.getElementById("homeView").hidden = false;
-    }
-
-    // CONTENIDO DE LOS MÓDULOS
-    function showSection(section) {
-      const content = document.getElementById("sectionContent");
 
       if (section === "tareas") {
         showTasks();
         return;
       }
 
-      content.innerHTML =
-  "<p class='empty-message'>Estamos preparando este espacio para ti. ❤️</p>";
-}
- // MÓDULO DE TAREAS
-    // MÓDULO DE TAREAS
-
-    function showTasks() {
-      const content = document.getElementById("sectionContent");
-
-      content.innerHTML = `
-        <div class="task-box">
-          <h3>Nueva tarea</h3>
-
-          <form class="task-form" id="taskForm">
-            <input
-              type="text"
-              id="taskInput"
-              placeholder="¿Qué tienes pendiente?"
-              maxlength="200"
-              required
-            >
-
-            <button class="action-button" type="submit">
-              Añadir tarea +
-            </button>
-          </form>
-
-          <h3>Mis pendientes</h3>
-          <div id="taskList"></div>
-        </div>
-      `;
-
-      renderTasks();
-
-      document.getElementById("taskForm").addEventListener(
-        "submit",
-        function(event) {
-          event.preventDefault();
-
-          const input = document.getElementById("taskInput");
-          const text = input.value.trim();
-
-          if (!text) return;
-
-          const data = window.MiDia.getData();
-          if (!data) return;
-
-          const tasks = Array.isArray(data.tasks)
-            ? data.tasks
-            : [];
-
-          tasks.push({
-            id: Date.now(),
-            text: text,
-            completed: false
-          });
-
-          if (window.MiDia.updateSection("tasks", tasks)) {
-            input.value = "";
-            renderTasks();
-          }
-        }
-      );
+      document.getElementById("sectionContent").innerHTML =
+        "<div class='placeholder'><span>✨</span><h2>" +
+        titles[section] + "</h2><p>Estamos preparando este espacio para ti.</p></div>";
     }
 
-    // MOSTRAR LAS TAREAS GUARDADAS
+    function goHome() {
+      document.getElementById("sectionView").classList.remove("active");
+      document.getElementById("homeView").classList.add("active");
+    }
+
+    function getTasks() {
+      const data = window.MiDia.getData();
+      return data && Array.isArray(data.tasks) ? data.tasks : [];
+    }
+
+    function saveTasks(tasks) {
+      return window.MiDia.updateSection("tasks", tasks);
+    }
+
+    function showTasks() {
+      document.getElementById("sectionContent").innerHTML = `
+        <div class="section-heading">
+          <h2>Mis tareas</h2>
+          <span class="muted">Organiza tu día</span>
+        </div>
+
+        <form class="panel" id="taskForm">
+          <h2>Nueva tarea</h2>
+          <p class="muted">Añade lo que necesitas hacer.</p>
+
+          <label for="taskText">Nombre de la tarea</label>
+          <input id="taskText" type="text" maxlength="150"
+            placeholder="¿Qué tienes que hacer?" required>
+
+          <div class="form-grid">
+            <div>
+              <label for="taskDate">Fecha límite</label>
+              <input id="taskDate" type="date">
+            </div>
+            <div>
+              <label for="taskPriority">Prioridad</label>
+              <select id="taskPriority">
+                <option value="low">Baja</option>
+                <option value="medium" selected>Media</option>
+                <option value="high">Alta</option>
+              </select>
+            </div>
+          </div>
+
+          <label for="taskCategory">Categoría</label>
+          <select id="taskCategory">
+            <option>Personal</option>
+            <option>Hogar</option>
+            <option>Trabajo</option>
+            <option>Estudios</option>
+            <option>Compras</option>
+            <option>Otros</option>
+          </select>
+
+          <button class="primary" type="submit">＋ Añadir tarea</button>
+        </form>
+
+        <div class="section-heading">
+          <h2>Tu lista</h2>
+          <span class="muted" id="taskCount"></span>
+        </div>
+
+        <div class="filters">
+          <button class="filter active" data-filter="all">Todas</button>
+          <button class="filter" data-filter="pending">Pendientes</button>
+          <button class="filter" data-filter="completed">Completadas</button>
+        </div>
+
+        <div id="taskList"></div>
+      `;
+
+      document.getElementById("taskForm").addEventListener("submit", function(event) {
+        event.preventDefault();
+
+        const text = document.getElementById("taskText").value.trim();
+        if (!text) return;
+
+        const tasks = getTasks();
+
+        tasks.push({
+          id: Date.now(),
+          text: text,
+          completed: false,
+          dueDate: document.getElementById("taskDate").value,
+          priority: document.getElementById("taskPriority").value,
+          category: document.getElementById("taskCategory").value
+        });
+
+        if (!saveTasks(tasks)) {
+          alert("No se ha podido guardar la tarea. Comprueba el espacio disponible.");
+          return;
+        }
+
+        this.reset();
+        document.getElementById("taskPriority").value = "medium";
+        currentFilter = "all";
+        updateFilterButtons();
+        renderTasks();
+      });
+
+      document.querySelectorAll(".filter").forEach(button => {
+        button.addEventListener("click", () => {
+          currentFilter = button.dataset.filter;
+          updateFilterButtons();
+          renderTasks();
+        });
+      });
+
+      renderTasks();
+    }
+
+    function updateFilterButtons() {
+      document.querySelectorAll(".filter").forEach(button => {
+        button.classList.toggle(
+          "active",
+          button.dataset.filter === currentFilter
+        );
+      });
+    }
 
     function renderTasks() {
       const list = document.getElementById("taskList");
-      const data = window.MiDia.getData();
+      const count = document.getElementById("taskCount");
+      if (!list || !count) return;
 
-      if (!list || !data) return;
+      const tasks = getTasks();
 
-      const tasks = Array.isArray(data.tasks)
-        ? data.tasks
-        : [];
+      count.textContent = tasks.length + (tasks.length === 1 ? " tarea" : " tareas");
 
-      list.innerHTML = "";
+      let filtered = tasks.filter(task => {
+        if (currentFilter === "pending") return !task.completed;
+        if (currentFilter === "completed") return task.completed;
+        return true;
+      });
 
-      if (tasks.length === 0) {
-        list.textContent = "Todavía no tienes tareas pendientes.";
-        list.className = "empty-message";
+      filtered.sort((a, b) => {
+        if (a.completed !== b.completed) return a.completed ? 1 : -1;
+        if (a.dueDate && b.dueDate) return a.dueDate.localeCompare(b.dueDate);
+        if (a.dueDate) return -1;
+        if (b.dueDate) return 1;
+        return 0;
+      });
+
+      list.replaceChildren();
+
+      if (filtered.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "panel empty";
+        empty.textContent = tasks.length === 0
+          ? "Todavía no tienes tareas. ¡Añade la primera! ✨"
+          : "No hay tareas en esta categoría.";
+        list.appendChild(empty);
         return;
       }
 
-      list.className = "";
-
-      tasks.forEach(function(task) {
-        const row = document.createElement("div");
-        row.className = "task-row";
-
-        if (task.completed) {
-          row.classList.add("completed");
-        }
+      filtered.forEach(task => {
+        const card = document.createElement("div");
+        card.className = "task" + (task.completed ? " completed" : "");
 
         const checkbox = document.createElement("input");
         checkbox.type = "checkbox";
         checkbox.checked = Boolean(task.completed);
+        checkbox.setAttribute("aria-label", "Marcar tarea como completada");
+        checkbox.addEventListener("change", () => {
+          const updated = getTasks().map(item =>
+            item.id === task.id ? { ...item, completed: checkbox.checked } : item
+          );
+          saveTasks(updated);
+          renderTasks();
+        });
 
-        const name = document.createElement("span");
+        const main = document.createElement("div");
+        main.className = "task-main";
+
+        const name = document.createElement("div");
+        name.className = "task-name";
         name.textContent = task.text;
 
+        const info = document.createElement("div");
+        info.className = "task-info";
+
+        const priority = document.createElement("span");
+        priority.className = "tag " + (task.priority || "medium");
+        priority.textContent = {
+          low: "Prioridad baja",
+          medium: "Prioridad media",
+          high: "Prioridad alta"
+        }[task.priority] || "Prioridad media";
+
+        const category = document.createElement("span");
+        category.className = "tag";
+        category.textContent = task.category || "Personal";
+
+        info.append(priority, category);
+
+        if (task.dueDate) {
+          const date = document.createElement("span");
+          date.className = "tag";
+          const parts = task.dueDate.split("-");
+          date.textContent = "📅 " + parts[2] + "/" + parts[1] + "/" + parts[0];
+          info.appendChild(date);
+        }
+
+        main.append(name, info);
+
         const remove = document.createElement("button");
+        remove.className = "delete";
         remove.type = "button";
-        remove.textContent = "Eliminar";
-
-        checkbox.addEventListener("change", function() {
-          updateTask(task.id, {
-            completed: checkbox.checked
-          });
+        remove.textContent = "×";
+        remove.setAttribute("aria-label", "Eliminar tarea");
+        remove.addEventListener("click", () => {
+          if (!confirm("¿Quieres eliminar esta tarea?")) return;
+          saveTasks(getTasks().filter(item => item.id !== task.id));
+          renderTasks();
         });
 
-        remove.addEventListener("click", function() {
-          deleteTask(task.id);
-        });
-
-        row.append(checkbox, name, remove);
-        list.appendChild(row);
+        card.append(checkbox, main, remove);
+        list.appendChild(card);
       });
     }
 
-    // ACTUALIZAR UNA TAREA
-
-    function updateTask(id, changes) {
-      const data = window.MiDia.getData();
-      if (!data) return;
-
-      const tasks = data.tasks.map(function(task) {
-        return task.id === id
-          ? { ...task, ...changes }
-          : task;
-      });
-
-      window.MiDia.updateSection("tasks", tasks);
-      renderTasks();
-    }
-
-    // ELIMINAR UNA TAREA
-
-    function deleteTask(id) {
-      const data = window.MiDia.getData();
-      if (!data) return;
-
-      const tasks = data.tasks.filter(function(task) {
-        return task.id !== id;
-      });
-
-      window.MiDia.updateSection("tasks", tasks);
-      renderTasks();
-    }
-  </script>
-
-  <!-- ALMACENAMIENTO LOCAL -->
-  <script src="./app.js"></script>
-
-  <!-- SERVICIO SIN CONEXIÓN -->
-  <script>
     if ("serviceWorker" in navigator) {
-      window.addEventListener("load", function() {
-        navigator.serviceWorker.register("./sw.js")
-          .catch(function(error) {
-            console.error("Error del servicio sin conexión:", error);
-          });
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(error => {
+          console.error("No se pudo registrar el modo offline:", error);
+        });
       });
     }
   </script>
-
 </body>
 </html>
+
