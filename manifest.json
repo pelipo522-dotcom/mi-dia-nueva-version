@@ -4,9 +4,18 @@
   "short_name": "Mi Día",
   "description": "Tu espacio personal y privado",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#f7f5f2",
   "theme_color": "#f7f5f2",
   "orientation": "portrait",
-  "lang": "es"
+  "lang": "es",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
 }
