@@ -376,6 +376,9 @@
       if (section === "tareas") {
         showTasks();
         return;
+        if (section === "calendario") {
+  showCalendar();
+  return;
       }
 
       document.getElementById("sectionContent").innerHTML =
@@ -601,6 +604,276 @@
 
         card.append(checkbox, main, remove);
         list.appendChild(card);
+      });
+    }
+
+    // CALENDARIO MENSUAL
+
+    let currentCalendarDate = new Date();
+    let selectedCalendarDate = localDateKey(new Date());
+
+    function localDateKey(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    function showCalendar() {
+      document.getElementById("sectionContent").innerHTML = `
+        <style>
+          .calendar-panel {
+            background: white;
+            border: 1px solid #eceaf0;
+            border-radius: 20px;
+            padding: 16px;
+            margin-bottom: 15px;
+          }
+          .calendar-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+          }
+          .calendar-top button {
+            border: 0;
+            background: #eeecf7;
+            color: #7772a8;
+            border-radius: 10px;
+            padding: 9px 14px;
+            font-size: 18px;
+          }
+          .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+            text-align: center;
+          }
+          .calendar-weekday {
+            color: #85858d;
+            font-size: 11px;
+            padding: 8px 0;
+          }
+          .calendar-day {
+            min-height: 43px;
+            border: 0;
+            border-radius: 11px;
+            background: white;
+            color: #292b32;
+            position: relative;
+          }
+          .calendar-day.selected {
+            background: #7772a8;
+            color: white;
+          }
+          .calendar-day.today {
+            border: 1px solid #7772a8;
+          }
+          .calendar-day.has-items::after {
+            content: "";
+            position: absolute;
+            bottom: 4px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: #5d9479;
+          }
+          .calendar-day.selected.has-items::after {
+            background: white;
+          }
+          .calendar-item {
+            padding: 12px;
+            border-radius: 12px;
+            background: #f7f5f2;
+            margin: 8px 0;
+            font-size: 14px;
+          }
+        </style>
+
+        <div class="section-heading">
+          <h2>Mi calendario 📅</h2>
+        </div>
+
+        <div class="calendar-panel">
+          <div class="calendar-top">
+            <button type="button" id="prevMonth">‹</button>
+            <strong id="calendarMonth"></strong>
+            <button type="button" id="nextMonth">›</button>
+          </div>
+          <div class="calendar-grid" id="calendarGrid"></div>
+        </div>
+
+        <div class="panel">
+          <h2 id="selectedDateTitle">Día seleccionado</h2>
+          <div id="calendarItems"></div>
+        </div>
+
+        <form class="panel" id="eventForm">
+          <h2>Nuevo evento</h2>
+          <label for="eventTitle">Nombre del evento</label>
+          <input id="eventTitle" type="text"
+            maxlength="120" placeholder="Ej. Cumpleaños" required>
+          <label for="eventDate">Fecha</label>
+          <input id="eventDate" type="date" required>
+          <button class="primary" type="submit">＋ Añadir evento</button>
+        </form>
+      `;
+
+      document.getElementById("prevMonth").addEventListener("click", () => {
+        currentCalendarDate.setMonth(currentCalendarDate.getMonth() - 1);
+        renderCalendar();
+      });
+
+      document.getElementById("nextMonth").addEventListener("click", () => {
+        currentCalendarDate.setMonth(currentCalendarDate.getMonth() + 1);
+        renderCalendar();
+      });
+
+      document.getElementById("eventDate").value = selectedCalendarDate;
+
+      document.getElementById("eventForm").addEventListener("submit", event => {
+        event.preventDefault();
+
+        const title = document.getElementById("eventTitle").value.trim();
+        const date = document.getElementById("eventDate").value;
+
+        if (!title || !date) return;
+
+        const data = window.MiDia.getData();
+        const events = data && Array.isArray(data.events) ? data.events : [];
+
+        events.push({
+          id: Date.now(),
+          title: title,
+          date: date
+        });
+
+        if (!window.MiDia.updateSection("events", events)) {
+          alert("No se ha podido guardar el evento.");
+          return;
+        }
+
+        selectedCalendarDate = date;
+        currentCalendarDate = new Date(
+          Number(date.slice(0, 4)),
+          Number(date.slice(5, 7)) - 1,
+          Number(date.slice(8, 10))
+        );
+
+        document.getElementById("eventTitle").value = "";
+        renderCalendar();
+      });
+
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const grid = document.getElementById("calendarGrid");
+      if (!grid) return;
+
+      const year = currentCalendarDate.getFullYear();
+      const month = currentCalendarDate.getMonth();
+
+      document.getElementById("calendarMonth").textContent =
+        currentCalendarDate.toLocaleDateString("es-ES", {
+          month: "long",
+          year: "numeric"
+        });
+
+      grid.replaceChildren();
+
+      ["L", "M", "X", "J", "V", "S", "D"].forEach(day => {
+        const heading = document.createElement("div");
+        heading.className = "calendar-weekday";
+        heading.textContent = day;
+        grid.appendChild(heading);
+      });
+
+      const firstDay = new Date(year, month, 1);
+      const offset = (firstDay.getDay() + 6) % 7;
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      const tasks = getTasks();
+      const data = window.MiDia.getData();
+      const events = data && Array.isArray(data.events) ? data.events : [];
+
+      for (let i = 0; i < offset; i++) {
+        grid.appendChild(document.createElement("div"));
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const date = new Date(year, month, day);
+        const key = localDateKey(date);
+
+        const hasItems =
+          tasks.some(task => task.dueDate === key) ||
+          events.some(item => item.date === key);
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "calendar-day";
+        button.textContent = day;
+
+        if (key === selectedCalendarDate) button.classList.add("selected");
+        if (key === localDateKey(new Date())) button.classList.add("today");
+        if (hasItems) button.classList.add("has-items");
+
+        button.addEventListener("click", () => {
+          selectedCalendarDate = key;
+          renderCalendar();
+        });
+
+        grid.appendChild(button);
+      }
+
+      const selectedDate = new Date(
+        Number(selectedCalendarDate.slice(0, 4)),
+        Number(selectedCalendarDate.slice(5, 7)) - 1,
+        Number(selectedCalendarDate.slice(8, 10))
+      );
+
+      document.getElementById("selectedDateTitle").textContent =
+        selectedDate.toLocaleDateString("es-ES", {
+          weekday: "long",
+          day: "numeric",
+          month: "long"
+        });
+
+      document.getElementById("eventDate").value = selectedCalendarDate;
+
+      const itemsContainer = document.getElementById("calendarItems");
+      itemsContainer.replaceChildren();
+
+      const dayTasks = tasks.filter(task =>
+        task.dueDate === selectedCalendarDate
+      );
+
+      const dayEvents = events.filter(item =>
+        item.date === selectedCalendarDate
+      );
+
+      if (dayTasks.length === 0 && dayEvents.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "muted";
+        empty.textContent = "No hay tareas ni eventos para este día.";
+        itemsContainer.appendChild(empty);
+      }
+
+      dayTasks.forEach(task => {
+        const item = document.createElement("div");
+        item.className = "calendar-item";
+        item.textContent = "☑️ " + task.text +
+          (task.completed ? " · Completada" : " · Pendiente");
+        itemsContainer.appendChild(item);
+      });
+
+      dayEvents.forEach(event => {
+        const item = document.createElement("div");
+        item.className = "calendar-item";
+        item.textContent = "📌 " + event.title;
+        itemsContainer.appendChild(item);
       });
     }
 
