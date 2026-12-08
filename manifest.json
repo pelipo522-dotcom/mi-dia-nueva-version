@@ -1,0 +1,12 @@
+
+{
+  "name": "Mi Día",
+  "short_name": "Mi Día",
+  "description": "Tu espacio personal y privado",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f7f5f2",
+  "theme_color": "#f7f5f2",
+  "orientation": "portrait",
+  "lang": "es"
+}
