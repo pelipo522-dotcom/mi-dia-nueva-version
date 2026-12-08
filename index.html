@@ -122,13 +122,33 @@
       .menu {
         grid-template-columns: 1fr;
       }
+        .today-date {
+      color: #929087;
+      font-size: 13px;
+      margin-bottom: 12px;
+      text-transform: capitalize;
+    }
+
+    .welcome {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .welcome::after {
+      content: "✨";
+      position: absolute;
+      right: 20px;
+      top: 18px;
+      font-size: 30px;
+      opacity: 0.8;
     }
   </style>
 </head>
 
 <body>
 
-  <header>
+    <header>
+    <p class="today-date" id="todayDate"></p>
     <p>MI ESPACIO PERSONAL</p>
     <h1>Mi Día ✨</h1>
   </header>
@@ -185,7 +205,15 @@
       </button>
 
     </section>
+    <section id="sectionView" hidden>
+      <button onclick="goHome()" class="menu-item">
+        ← Volver al inicio
+      </button>
 
+      <h2 class="section-title" id="sectionTitle"></h2>
+
+      <div id="sectionContent"></div>
+    </section>
     <p class="private-note">
       Tu espacio. Tus recuerdos. Tu privacidad. ❤️
     </p>
@@ -193,21 +221,46 @@
   </main>
 
   <script>
-    function openSection(section) {
-      const names = {
-        tareas: "Mis tareas",
-        calendario: "Calendario",
-        notas: "Mis notas",
-        recuerdos: "Mis recuerdos",
-        clases: "Clases particulares",
-        ajustes: "Configuración"
-      };
+        const todayDate = document.getElementById("todayDate");
 
-      alert(
-        names[section] +
-        "\n\nEsta sección estará disponible próximamente."
-      );
+    if (todayDate) {
+      todayDate.textContent = new Intl.DateTimeFormat("es-ES", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      }).format(new Date());
     }
+    function openSection(section) {
+  const names = {
+    tareas: "📋 Mis tareas",
+    calendario: "📅 Calendario",
+    notas: "📝 Mis notas",
+    recuerdos: "📸 Mis recuerdos",
+    clases: "📚 Clases particulares",
+    ajustes: "⚙️ Configuración"
+  };
+
+  document.querySelector(".welcome").hidden = true;
+  document.querySelector(".section-title").hidden = true;
+  document.querySelector(".menu").hidden = true;
+  document.querySelector(".private-note").hidden = true;
+
+  document.getElementById("sectionView").hidden = false;
+  document.getElementById("sectionTitle").textContent = names[section];
+
+  document.getElementById("sectionContent").innerHTML =
+    "<p>Estamos preparando este espacio para ti. ❤️</p>";
+}
+
+function goHome() {
+  document.querySelector(".welcome").hidden = false;
+  document.querySelector(".section-title").hidden = false;
+  document.querySelector(".menu").hidden = false;
+  document.querySelector(".private-note").hidden = false;
+
+  document.getElementById("sectionView").hidden = true;
+}
   </script>
 
   <!-- Conexión del servicio sin conexión -->
